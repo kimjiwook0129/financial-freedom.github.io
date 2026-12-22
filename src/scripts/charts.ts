@@ -26,10 +26,13 @@ Chart.register(
   milestonesPlugin,
 );
 
-export interface ChartView {
+export interface Projection {
   input: SimulationInput;
   result: SimulationResult;
   currency: Currency;
+}
+
+export interface ChartView extends Projection {
   lang: Lang;
   m: Messages;
 }

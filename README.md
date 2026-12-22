@@ -20,7 +20,7 @@ Projects your net worth year by year and estimates the age at which you can stop
 - **Milestones:** retirement, financial freedom and asset depletion marked on the charts
 - **Exact values:** press and drag on a chart to read any year
 - **Two languages, two currencies:** Korean or English, KRW or USD, switched independently
-- **Private:** everything runs in the browser; nothing is stored or sent
+- **Private:** everything is calculated in the browser; your numbers are never stored or sent
 
 ## How the projection works
 

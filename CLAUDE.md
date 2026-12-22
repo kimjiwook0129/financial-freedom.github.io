@@ -68,7 +68,7 @@ field values → readInputs() → simulate() → summarize() → headline figure
 - **First paint:** components render the Korean/KRW defaults at build time with the same `lib` functions, so the page is correct before the script runs.
 - **Translated text:** elements carry `data-text="path.in.Messages"`; `setLang()` fills them in. `Messages` is typed, so a missing translation is a type error.
 - **Colors:** every color is a CSS variable in `global.css`. Charts read the same variables, so a theme change only needs a re-render.
-- **Invalid input:** the last valid projection stays on screen, dimmed with `data-stale`.
+- **Invalid input:** the last valid projection stays on screen, dimmed with `data-stale`. It follows language and theme changes but keeps the currency it was calculated in.
 
 ## Key Design Decisions
 

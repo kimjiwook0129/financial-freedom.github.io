@@ -79,6 +79,31 @@ test('explains invalid input and keeps the last result dimmed', async ({ page })
   await expect(page.locator('#results')).not.toHaveAttribute('data-stale');
 });
 
+test('follows language, currency and theme changes while an input is invalid', async ({ page }) => {
+  const chart = page.locator('#netWorthChart');
+  const pixels = () => chart.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  await page.fill('#currentAge', '');
+  await page.fill('#annualIncome', '1.5');
+
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(summary(page, 'outcomeValue')).toHaveText('Age 54');
+  await expect(chart).toHaveAttribute('aria-label', /^Net Worth: Age 30/);
+
+  // The dimmed result was calculated in KRW, so it must not turn into dollars.
+  await page.getByRole('button', { name: 'USD' }).click();
+  await expect(summary(page, 'retirementValue')).toHaveText('₩2,217,511,348');
+  await expect(page.locator('#currentNetWorth')).toHaveValue('100,000.00');
+  await expect(page.locator('#annualIncome')).toHaveValue('1.5');
+
+  const dark = await pixels();
+  await page.getByRole('button', { name: 'Toggle theme' }).click();
+  await expect.poll(pixels).not.toBe(dark);
+
+  await page.fill('#currentAge', '30');
+  await expect(page.locator('#results')).not.toHaveAttribute('data-stale');
+  await expect(summary(page, 'retirementValue')).toHaveText(/^-?\$/);
+});
+
 test('groups digits without losing the caret', async ({ page }) => {
   const field = page.locator('#annualIncome');
   await field.fill('');

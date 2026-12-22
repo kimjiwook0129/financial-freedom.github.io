@@ -124,6 +124,36 @@ export function groupDigits(text: string, currency: Currency): string {
 }
 
 /**
+ * Applies an edit to a money field: regroups the digits and works out where the caret belongs.
+ * `previous` is the field's text before the edit; `text` and `caret` describe it after.
+ */
+export function editMoney(
+  previous: string,
+  text: string,
+  caret: number,
+  inputType: string,
+  currency: Currency,
+): { text: string; caret: number } {
+  let before = text.slice(0, caret);
+  let after = text.slice(caret);
+  // Deleting only a separator would put it straight back, so delete the digit beyond it instead.
+  if (text !== previous && groupDigits(text, currency) === previous) {
+    if (inputType === 'deleteContentBackward') before = before.slice(0, -1);
+    if (inputType === 'deleteContentForward') after = after.slice(1);
+  }
+
+  const grouped = groupDigits(before + after, currency);
+  // Keep the same characters after the caret, not counting separators.
+  let remaining = after.replaceAll(',', '').length;
+  let position = grouped.length;
+  while (remaining > 0 && position > 0) {
+    position--;
+    if (grouped[position] !== ',') remaining--;
+  }
+  return { text: grouped, caret: position };
+}
+
+/**
  * Converts a field between currencies at a flat 1,000 KRW per USD.
  * This is a quick switch between scales, not an exchange rate.
  */

@@ -1,10 +1,10 @@
 import { simulate } from '@/lib/calculation';
 import { messages } from '@/lib/i18n';
 import { FIELD_KIND, readInputs } from '@/lib/inputs';
-import { convertMoney, groupDigits, MONEY, moneySuffix } from '@/lib/money';
+import { convertMoney, editMoney, MONEY, moneySuffix } from '@/lib/money';
 import { type Summary, summarize } from '@/lib/summary';
-import { type Currency, FIELD_KEYS, type FieldKey, type Lang, type RawInputs } from '@/lib/types';
-import { createCharts } from './charts';
+import { type Currency, FIELD_KEYS, type FieldKey, type Lang } from '@/lib/types';
+import { createCharts, type Projection } from './charts';
 
 const root = document.documentElement;
 const byId = (id: string) => document.getElementById(id) as HTMLElement;
@@ -25,11 +25,19 @@ const moneyKeys = FIELD_KEYS.filter((key) => FIELD_KIND[key] === 'money');
 const charts = createCharts();
 let lang: Lang = 'ko';
 let currency: Currency = 'KRW';
+/** The last valid projection. It keeps its own currency, since its amounts are in that currency. */
+let projection: Projection | null = null;
+/** Field text as of the last render, to tell what an edit removed. */
+let shown = readFields();
+
+function readFields() {
+  return perField((key) => fields[key].value);
+}
 
 function render() {
   const m = messages(lang);
-  const raw: RawInputs = perField((key) => fields[key].value);
-  const { errors, input } = readInputs(raw, currency, m);
+  shown = readFields();
+  const { errors, input } = readInputs(shown, currency, m);
 
   for (const key of FIELD_KEYS) {
     fields[key].setAttribute('aria-invalid', String(errors[key] !== null));
@@ -37,17 +45,17 @@ function render() {
     errorTexts[key].hidden = errors[key] === null;
   }
 
-  // Keep the last valid projection on screen, dimmed, until the inputs make sense again.
+  // While an input is invalid, the last projection stays on screen, dimmed.
   results.toggleAttribute('data-stale', input === null);
-  if (!input) return;
+  if (input) projection = { input, result: simulate(input), currency };
+  if (!projection) return;
 
-  const result = simulate(input);
-  const view = summarize(input, result, currency, lang, m);
+  const view = summarize(projection.input, projection.result, projection.currency, lang, m);
   summary.dataset.outcome = view.outcome;
   for (const el of summary.querySelectorAll<HTMLElement>('[data-summary]')) {
     el.textContent = view[el.dataset.summary as keyof Summary];
   }
-  charts.render({ input, result, currency, lang, m });
+  charts.render({ ...projection, lang, m });
 }
 
 function press(group: HTMLElement, matches: (button: HTMLButtonElement) => boolean) {
@@ -93,8 +101,10 @@ function setLang(next: Lang) {
 }
 
 function setCurrency(next: Currency) {
+  const { errors } = readInputs(readFields(), currency, messages(lang));
   for (const key of moneyKeys) {
-    fields[key].value = convertMoney(fields[key].value, currency, next);
+    // Leave text that is not a valid amount for the user to fix.
+    if (!errors[key]) fields[key].value = convertMoney(fields[key].value, currency, next);
     fields[key].inputMode = MONEY[next].inputMode;
   }
   currency = next;
@@ -103,31 +113,17 @@ function setCurrency(next: Currency) {
   render();
 }
 
-/** Regroups digits in place, keeping the caret the same distance from the end. */
-function regroup(field: HTMLInputElement) {
-  const grouped = groupDigits(field.value, currency);
-  if (grouped === field.value) return;
-  const fromEnd = field.value.length - (field.selectionStart ?? 0);
-  field.value = grouped;
-  const caret = Math.max(0, grouped.length - fromEnd);
-  field.setSelectionRange(caret, caret);
-}
-
-/** Steps over a separator so Backspace and Delete remove the digit beyond it. */
-function skipSeparator(event: KeyboardEvent) {
-  const field = event.currentTarget as HTMLInputElement;
-  const caret = field.selectionStart ?? 0;
-  if (caret !== field.selectionEnd) return;
-  if (event.key === 'Backspace' && field.value[caret - 1] === ',') {
-    field.setSelectionRange(caret - 1, caret - 1);
-  } else if (event.key === 'Delete' && field.value[caret] === ',') {
-    field.setSelectionRange(caret + 1, caret + 1);
-  }
-}
-
 for (const key of moneyKeys) {
-  fields[key].addEventListener('keydown', skipSeparator);
-  fields[key].addEventListener('input', () => regroup(fields[key]));
+  const field = fields[key];
+  // Runs before the form's listener, so render() sees the grouped text.
+  field.addEventListener('input', (event) => {
+    const caret = field.selectionStart ?? field.value.length;
+    const { inputType } = event as InputEvent;
+    const edit = editMoney(shown[key], field.value, caret, inputType, currency);
+    if (edit.text === field.value) return;
+    field.value = edit.text;
+    field.setSelectionRange(edit.caret, edit.caret);
+  });
 }
 form.addEventListener('input', render);
 form.addEventListener('submit', (event) => event.preventDefault());

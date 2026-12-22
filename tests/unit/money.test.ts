@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   convertMoney,
+  editMoney,
   formatAxis,
   formatMoney,
   groupDigits,
@@ -76,6 +77,34 @@ describe('groupDigits', () => {
 
   it('keeps every digit of numbers too long for a double', () => {
     expect(groupDigits('12345678901234567890', 'KRW')).toBe('12,345,678,901,234,567,890');
+  });
+});
+
+describe('editMoney', () => {
+  /** Edits are written with | as the caret. */
+  const edit = (previous: string, after: string, inputType: string) => {
+    const { text, caret } = editMoney(
+      previous,
+      after.replace('|', ''),
+      after.indexOf('|'),
+      inputType,
+      'KRW',
+    );
+    return `${text.slice(0, caret)}|${text.slice(caret)}`;
+  };
+
+  it.each([
+    ['1,234', '1,2345|', 'insertText', '12,345|'],
+    ['1,234', '91|,234', 'insertText', '91,|234'],
+    ['123,456', '1239|,456', 'insertText', '1,239,|456'],
+    ['1,000,000', '1|000,000', 'deleteContentBackward', '|0'],
+    ['1,234,567', '1,234|567', 'deleteContentBackward', '123,|567'],
+    ['1,234,567', '1,234|567', 'deleteContentForward', '123,4|67'],
+    ['1,234', '|,234', 'deleteContentBackward', '|234'],
+    ['', '1234567|', 'insertFromPaste', '1,234,567|'],
+    ['12', '1x|2', 'insertText', '1x|2'],
+  ])('%s, then %s (%s) → %s', (previous, after, inputType, expected) => {
+    expect(edit(previous, after, inputType)).toBe(expected);
   });
 });
 
