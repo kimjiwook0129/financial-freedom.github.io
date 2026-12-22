@@ -4,7 +4,7 @@
 
 ## Prerequisites
 
-- **Node.js** 20+
+- **Node.js** 22.23.4+ (`.tool-versions` pins the version CI uses)
 - **npm**
 
 ## 1. Clone and Install
@@ -24,9 +24,20 @@ npm run dev
 
 Open http://localhost:4321/financial-freedom.github.io/ in your browser.
 
-## 3. Deploy
+## 3. Check Your Changes
 
-Push to `main` triggers automatic deployment to GitHub Pages via GitHub Actions.
+```bash
+npm run format       # Format and lint
+npm run typecheck
+npm test             # Unit tests
+
+npx playwright install chromium   # One-time
+npm run build && npm run test:e2e # Browser tests against the production build
+```
+
+## 4. Deploy
+
+GitHub Actions (`.github/workflows/ci.yml`) runs these checks on every pull request. A push to `main` runs them again and, if they pass, deploys the tested build to GitHub Pages.
 
 ## Worker (optional, currently unused)
 

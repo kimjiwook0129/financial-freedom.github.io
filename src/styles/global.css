@@ -1,47 +1,97 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Every color is a role. Light values live here, dark values below; components never branch on theme. */
+:root {
+  color-scheme: light;
+  --page: #f6f6f4;
+  --surface: #ffffff;
+  --field: #f6f6f4;
+  --ink: #17181a;
+  --ink-soft: #5c5f66;
+  --line: #e7e7e3;
+  --line-strong: #cfcfca;
+  --focus: #257de0;
+  --good: #00705c;
+  --bad: #c02f30;
+  --net-worth: #257de0;
+  --income: #0a9478;
+  --expense: #d9591c;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --page: #0c0d0f;
+  --surface: #151619;
+  --field: #1e2024;
+  --ink: #ededee;
+  --ink-soft: #a0a3aa;
+  --line: #26282c;
+  --line-strong: #3d4046;
+  --focus: #338ced;
+  --good: #3ccbaa;
+  --bad: #f38382;
+  --net-worth: #338ced;
+  --income: #00a888;
+  --expense: #e76624;
+}
+
+@theme inline {
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-focus: var(--focus);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-net-worth: var(--net-worth);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+}
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+    word-break: keep-all;
   }
 
-  body {
-    @apply antialiased text-slate-800 bg-slate-200 dark:text-gray-100 dark:bg-gray-950;
+  button {
+    @apply cursor-pointer;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
   }
 }
 
 @layer components {
-  .container-custom {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  .shell {
+    @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6;
   }
 
   .card {
-    @apply bg-slate-50/90 backdrop-blur-sm rounded-2xl border border-slate-300/60 shadow-sm
-           dark:bg-gray-900/80 dark:border-gray-800/60 dark:shadow-none;
+    @apply rounded-xl border border-line bg-surface;
   }
 
-  .input-field {
-    @apply w-full px-3 py-2.5 bg-white/80 border border-slate-300 rounded-xl
-           text-slate-800 text-right text-sm
-           focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400
-           placeholder-slate-400 transition-all duration-200
-           dark:bg-gray-800/70 dark:border-gray-700/50 dark:text-gray-100 dark:placeholder-gray-500
-           dark:focus:ring-primary-500/40 dark:focus:border-primary-500/50;
+  .segmented {
+    @apply flex rounded-lg border border-line bg-surface p-0.5;
   }
 
-  .input-label {
-    @apply block text-xs font-medium text-slate-600 mb-1.5 tracking-wide uppercase
-           dark:text-gray-400;
+  .segmented button {
+    @apply h-7 min-w-8 rounded-md px-2.5 text-[13px] font-medium text-ink-soft transition-colors hover:text-ink;
   }
 
-  .input-group {
-    @apply space-y-1.5;
+  .segmented button[aria-pressed="true"] {
+    @apply bg-ink text-page;
   }
 
-  .input-suffix {
-    @apply absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 pointer-events-none
-           dark:text-gray-500;
+  .footer-link {
+    @apply underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink;
   }
 }

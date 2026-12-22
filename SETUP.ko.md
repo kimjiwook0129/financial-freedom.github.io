@@ -4,7 +4,7 @@
 
 ## 사전 요구사항
 
-- **Node.js** 20+
+- **Node.js** 22.23.4+ (CI에서 쓰는 버전은 `.tool-versions`에 고정)
 - **npm**
 
 ## 1. 클론 및 설치
@@ -24,9 +24,20 @@ npm run dev
 
 브라우저에서 http://localhost:4321/financial-freedom.github.io/ 를 열어주세요.
 
-## 3. 배포
+## 3. 변경 사항 확인
 
-`main` 브랜치에 푸시하면 GitHub Actions를 통해 GitHub Pages에 자동 배포됩니다.
+```bash
+npm run format       # 포맷 및 린트
+npm run typecheck
+npm test             # 단위 테스트
+
+npx playwright install chromium   # 최초 1회
+npm run build && npm run test:e2e # 프로덕션 빌드 대상 브라우저 테스트
+```
+
+## 4. 배포
+
+GitHub Actions(`.github/workflows/ci.yml`)가 모든 풀 리퀘스트에서 위 검사를 실행합니다. `main` 브랜치에 푸시하면 검사를 다시 실행하고, 통과하면 테스트한 빌드를 GitHub Pages에 배포합니다.
 
 ## 워커 (선택 사항, 현재 미사용)
 

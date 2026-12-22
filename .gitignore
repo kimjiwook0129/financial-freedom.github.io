@@ -1,5 +1,7 @@
-# build output
+# build and test output
 dist/
+test-results/
+playwright-report/
 
 # dependencies
 node_modules/

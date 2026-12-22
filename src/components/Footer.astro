@@ -1,0 +1,13 @@
+---
+import { messages } from '@/lib/i18n';
+
+const LINK = { class: 'footer-link', target: '_blank', rel: 'noopener noreferrer' };
+---
+
+<footer class="shell flex flex-wrap justify-center gap-x-6 gap-y-2 py-10 text-xs text-ink-soft">
+  <p>MIT License &copy; 2026 <a href="https://github.com/kimjiwook0129" {...LINK}>kimjiwook0129</a></p>
+  <p><a href="https://github.com/kimjiwook0129/financial-freedom.github.io" {...LINK}>GitHub Repository</a></p>
+  <p>
+    <span data-text="inspiredBy">{messages('ko').inspiredBy}</span>{' '}<a href="https://mickeyhkim.github.io/c/" {...LINK}>mickeyhkim.github.io/c</a>
+  </p>
+</footer>

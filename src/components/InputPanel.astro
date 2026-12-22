@@ -1,0 +1,29 @@
+---
+import Field from '@/components/Field.astro';
+import { messages } from '@/lib/i18n';
+import type { FieldKey } from '@/lib/types';
+
+const GROUPS: FieldKey[][] = [
+  ['currentAge', 'retirementAge', 'targetAge'],
+  ['currentNetWorth', 'cagr'],
+  ['annualIncome', 'incomeIncrease'],
+  ['annualExpense', 'expenseIncrease'],
+];
+---
+
+<form
+  id="inputs"
+  class="card gap-x-10 px-5 sm:max-lg:grid sm:max-lg:grid-cols-2 lg:sticky lg:top-20"
+  aria-label={messages('ko').inputs}
+  novalidate
+>
+  {
+    GROUPS.map((group) => (
+      <div class="space-y-2 border-line py-4 not-first:border-t sm:max-lg:nth-2:border-t-0">
+        {group.map((name) => (
+          <Field name={name} />
+        ))}
+      </div>
+    ))
+  }
+</form>
