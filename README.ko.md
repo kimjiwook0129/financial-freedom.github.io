@@ -1,31 +1,54 @@
-# 경제적 자유 대시보드 / Financial Freedom Dashboard
+# 경제적 자유 대시보드
 
-[English](README.md)
+[![CI](https://github.com/kimjiwook0129/financial-freedom.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/kimjiwook0129/financial-freedom.github.io/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-순자산 추이를 시뮬레이션하여 경제적 자유 달성 시점을 예측하는 싱글 페이지 웹 애플리케이션입니다.
+[English](README.md) | **한국어**
+
+순자산 추이를 연도별로 시뮬레이션해 일을 그만둘 수 있는 나이를 예측합니다.
+
+**[대시보드 열기 →](https://kimjiwook0129.github.io/financial-freedom.github.io/)**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-ko-dark.png">
+  <img src="docs/images/dashboard-ko-light.png" alt="왼쪽에는 입력 항목, 오른쪽에는 경제적 자유 달성 나이 54세와 순자산 및 수입·지출 차트">
+</picture>
 
 ## 주요 기능
 
-- 연평균 수익률(CAGR) 기반 순자산 성장 시뮬레이션
-- 수입/지출 추이 시뮬레이션 (개별 증가율 설정)
-- 경제적 자유 달성 나이 계산 (전방 시뮬레이션)
-- 은퇴, 경제적 자유, 자산 소진 시점이 표시되는 인터랙티브 차트
-- 원화/달러 통화 전환 (자동 환산: ÷1000 / ×1000)
-- 한국어/영어 언어 전환
-- 다크/라이트 테마 전환
-- 모바일/태블릿 반응형 디자인
-- 실시간 입력 검증 및 천 단위 콤마 포맷
+- **시뮬레이션:** 목표 수명까지 매년의 순자산, 수입, 지출을 각각의 증가율로 계산
+- **주요 시점:** 은퇴, 경제적 자유, 자산 소진 시점을 차트에 표시
+- **정확한 값:** 차트를 누른 채 드래그하면 원하는 연도의 값을 확인
+- **언어와 통화:** 한국어/영어, 원화/달러를 각각 따로 전환
+- **개인정보 보호:** 모든 계산은 브라우저에서 이루어지며 저장하거나 전송하지 않음
 
-## 기술 스택
+## 계산 방식
 
-- [Astro](https://astro.build/) v5 — 정적 사이트 프레임워크
-- [Tailwind CSS](https://tailwindcss.com/) v3 — 스타일링
-- [Chart.js](https://www.chartjs.org/) v4 — 인터랙티브 차트
-- [Pretendard](https://github.com/orioncactus/pretendard) — 한국어 웹 폰트
+현재 나이부터 매년 다음을 반복합니다.
 
-## 시작하기
+1. 순자산이 연평균 수익률만큼 늘어납니다. 빚은 늘어나지 않습니다.
+2. 은퇴 나이 전까지 수입을 더합니다.
+3. 지출을 뺍니다.
+4. 수입과 지출이 각각의 증가율만큼 늘어납니다.
 
-설정 가이드 (로컬 개발, 배포)는 [SETUP.ko.md](SETUP.ko.md)를 참고하세요.
+**경제적 자유 달성 나이**는 그 시점의 순자산만으로 목표 수명까지의 모든 지출을 감당할 수 있는 첫 나이입니다. 마지막 순자산이 0보다 작으면 대신 **자산 소진 나이**를 보여줍니다.
+
+금액은 세후 명목 금액입니다. 원화/달러 전환은 실제 환율이 아니라 편의를 위한 1,000:1 고정 비율입니다.
+
+## 개발
+
+Node.js 22.23.4 이상이 필요합니다.
+
+```bash
+npm install
+npm run dev       # http://localhost:4321/financial-freedom.github.io/
+npm test          # 단위 테스트
+npm run test:e2e  # 브라우저 테스트 (`npm run build` 결과물 대상)
+```
+
+전체 설정, 배포, 선택 사항인 워커는 [SETUP.ko.md](SETUP.ko.md)를 참고하세요.
+
+[Astro](https://astro.build/), [Tailwind CSS](https://tailwindcss.com/), [Chart.js](https://www.chartjs.org/), [Pretendard](https://github.com/orioncactus/pretendard)로 만들고 [Vitest](https://vitest.dev/), [Playwright](https://playwright.dev/), [axe](https://github.com/dequelabs/axe-core)로 테스트합니다.
 
 ## 감사의 말
 

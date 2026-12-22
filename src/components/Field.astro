@@ -1,0 +1,39 @@
+---
+import { messages } from '@/lib/i18n';
+import { DEFAULT_INPUTS, FIELD_KIND } from '@/lib/inputs';
+import { moneySuffix } from '@/lib/money';
+import type { FieldKey } from '@/lib/types';
+
+interface Props {
+  name: FieldKey;
+}
+
+const { name } = Astro.props;
+const m = messages('ko');
+const kind = FIELD_KIND[name];
+const suffix = { age: m.ageSuffix, money: moneySuffix('KRW', 'ko'), percent: '%' }[kind];
+---
+
+<div class="field" data-field={name}>
+  <div class="flex items-center justify-between gap-3">
+    <label for={name} class="text-sm text-balance text-ink-soft" data-text={`fields.${name}`}>{m.fields[name]}</label>
+    <div class="relative w-[172px] shrink-0">
+      <input
+        type="text"
+        id={name}
+        name={name}
+        value={DEFAULT_INPUTS[name]}
+        inputmode={kind === 'percent' ? 'decimal' : 'numeric'}
+        autocomplete="off"
+        aria-describedby={`${name}Error`}
+        class="h-10 w-full rounded-lg border border-transparent bg-field pr-9 pl-2 text-right text-[15px] tabular-nums transition-colors hover:border-line-strong focus:border-focus focus:outline-none aria-invalid:border-bad"
+      />
+      <span
+        class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[13px] text-ink-soft"
+        data-suffix={kind}
+        aria-hidden="true"
+      >{suffix}</span>
+    </div>
+  </div>
+  <p id={`${name}Error`} class="mt-1 text-right text-xs text-bad" hidden></p>
+</div>

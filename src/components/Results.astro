@@ -1,0 +1,78 @@
+---
+import { simulate } from '@/lib/calculation';
+import { messages } from '@/lib/i18n';
+import { DEFAULT_INPUTS, readInputs } from '@/lib/inputs';
+import { summarize } from '@/lib/summary';
+
+const m = messages('ko');
+const { input } = readInputs(DEFAULT_INPUTS, 'KRW', m);
+if (!input) throw new Error('DEFAULT_INPUTS must be valid');
+const summary = summarize(input, simulate(input), 'KRW', 'ko', m);
+---
+
+<section
+  id="results"
+  class="card min-w-0 transition-opacity data-stale:opacity-40"
+  aria-label={m.results}
+>
+  <dl
+    id="summary"
+    class="group grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2 sm:p-6 xl:grid-cols-[auto_1fr_1fr]"
+    data-outcome={summary.outcome}
+  >
+    <div class="sm:max-xl:col-span-2 xl:min-w-44">
+      <dt class="text-sm text-ink-soft" data-summary="outcomeLabel">{summary.outcomeLabel}</dt>
+      <dd
+        class="mt-1 text-5xl leading-none font-semibold tracking-tight text-good group-data-[outcome=depleted]:text-bad"
+        data-summary="outcomeValue"
+      >
+        {summary.outcomeValue}
+      </dd>
+    </div>
+    <div class="xl:self-end">
+      <dt class="text-sm text-ink-soft" data-summary="retirementLabel">{summary.retirementLabel}</dt>
+      <dd class="mt-1 text-xl font-semibold tracking-tight" data-summary="retirementValue">
+        {summary.retirementValue}
+      </dd>
+    </div>
+    <div class="xl:self-end">
+      <dt class="text-sm text-ink-soft" data-summary="targetLabel">{summary.targetLabel}</dt>
+      <dd class="mt-1 text-xl font-semibold tracking-tight" data-summary="targetValue">
+        {summary.targetValue}
+      </dd>
+    </div>
+  </dl>
+
+  <div class="space-y-6 border-t border-line p-5 sm:p-6">
+    <figure>
+      <figcaption class="flex items-center gap-2 text-sm font-medium">
+        <span class="h-0.5 w-4 rounded-full bg-net-worth" aria-hidden="true"></span>
+        <span data-text="netWorth">{m.netWorth}</span>
+      </figcaption>
+      <div class="relative mt-2 h-72">
+        <canvas id="netWorthChart" class="touch-pan-y" role="img"></canvas>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-medium">
+        <span class="flex items-center gap-2">
+          <span class="h-0.5 w-4 rounded-full bg-income" aria-hidden="true"></span>
+          <span data-text="income">{m.income}</span>
+        </span>
+        <span class="flex items-center gap-2">
+          <span class="flex w-4 justify-between" aria-hidden="true">
+            <span class="h-0.5 w-[7px] rounded-full bg-expense"></span>
+            <span class="h-0.5 w-[7px] rounded-full bg-expense"></span>
+          </span>
+          <span data-text="expense">{m.expense}</span>
+        </span>
+      </figcaption>
+      <div class="relative mt-2 h-52">
+        <canvas id="cashFlowChart" class="touch-pan-y" role="img"></canvas>
+      </div>
+    </figure>
+
+    <p class="text-xs text-ink-soft" data-text="chartHint">{m.chartHint}</p>
+  </div>
+</section>
